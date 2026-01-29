@@ -1,0 +1,4 @@
+create a simple demo that 
+creates a small array of "thing" objects 
+then loops through the objects 
+invoking doSomething() with each object

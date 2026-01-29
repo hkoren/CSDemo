@@ -1,0 +1,188 @@
+# Binary x86-64 Machine Code for simpleDemo
+# This represents the raw binary machine code that would be loaded into memory
+# Each byte is shown as 8 binary digits (bits)
+
+.section .data
+# String constants in binary representation
+
+header_msg:
+    # "=== Simple Demo: Processing Thing Objects ===\n"
+    .byte 00111101, 00111101, 00111101, 00100000, 01010011, 01101001, 01101101, 01110000  # "===", " ", "Sim", "p"
+    .byte 01101100, 01100101, 00100000, 01000100, 01100101, 01101101, 01101111, 00111010  # "le", " ", "Demo", ":"
+    .byte 00100000, 01010000, 01110010, 01101111, 01100011, 01100101, 01110011, 01110011  # " ", "Process"
+    .byte 01101001, 01101110, 01100111, 00100000, 01010100, 01101000, 01101001, 01101110  # "ing", " ", "Thin"
+    .byte 01100111, 00100000, 01001111, 01100010, 01101010, 01100101, 01100011, 01110100  # "g", " ", "Object"
+    .byte 01110011, 00100000, 00111101, 00111101, 00111101, 00001010, 00000000           # "s", " ", "===", "\n", null
+
+created_msg:
+    # "Created %d thing objects\n"
+    .byte 01000011, 01110010, 01100101, 01100001, 01110100, 01100101, 01100100, 00100000  # "Created "
+    .byte 00100101, 01100100, 00100000, 01110100, 01101000, 01101001, 01101110, 01100111  # "%d thing"
+    .byte 00100000, 01101111, 01100010, 01101010, 01100101, 01100011, 01110100, 01110011  # " objects"
+    .byte 00001010, 00000000                                                              # "\n", null
+
+doing_msg:
+    # "Thing '%s' is doing something with value: %d\n"
+    .byte 01010100, 01101000, 01101001, 01101110, 01100111, 00100000, 00100111, 00100101  # "Thing '%"
+    .byte 01110011, 00100111, 00100000, 01101001, 01110011, 00100000, 01100100, 01101111  # "s' is do"
+    .byte 01101001, 01101110, 01100111, 00100000, 01110011, 01101111, 01101101, 01100101  # "ing some"
+    .byte 01110100, 01101000, 01101001, 01101110, 01100111, 00100000, 01110111, 01101001  # "thing wi"
+    .byte 01110100, 01101000, 00100000, 01110110, 01100001, 01101100, 01110101, 01100101  # "th value"
+    .byte 00111010, 00100000, 00100101, 01100100, 00001010, 00000000                    # ": %d\n", null
+
+alpha_name:
+    # "Alpha"
+    .byte 01000001, 01101100, 01110000, 01101000, 01100001, 00000000                    # "Alpha", null
+    # Padding to 50 bytes (44 more zeros)
+    .fill 44, 1, 00000000
+
+beta_name:
+    # "Beta"
+    .byte 01000010, 01100101, 01110100, 01100001, 00000000                              # "Beta", null
+    # Padding to 50 bytes (45 more zeros)
+    .fill 45, 1, 00000000
+
+gamma_name:
+    # "Gamma"
+    .byte 01000111, 01100001, 01101101, 01101101, 01100001, 00000000                    # "Gamma", null
+    # Padding to 50 bytes (44 more zeros)
+    .fill 44, 1, 00000000
+
+.section .text
+
+# Machine code for key functions in binary:
+
+# string_copy function:
+string_copy_binary:
+    .byte 01010101                                                                       # pushq %rbp
+    .byte 01001000, 10001001, 11100101                                                   # movq %rsp, %rbp
+    .byte 01001000, 11000111, 11000001, 00000000, 00000000, 00000000, 00000000          # movq $0, %rcx
+    
+copy_loop_binary:
+    .byte 01001000, 00111001, 11010001                                                   # cmpq %rdx, %rcx
+    .byte 01111101, 00010010                                                            # jge copy_done (relative jump)
+    .byte 10001010, 00000100, 00001110                                                   # movb (%rsi,%rcx,1), %al
+    .byte 10001000, 00000100, 00001111                                                   # movb %al, (%rdi,%rcx,1)
+    .byte 00111100, 00000000                                                            # cmpb $0, %al
+    .byte 01110100, 00000110                                                            # je copy_done (relative jump)
+    .byte 01001000, 11111111, 11000001                                                   # incq %rcx
+    .byte 11101011, 11101110                                                            # jmp copy_loop (relative jump)
+    
+copy_done_binary:
+    .byte 11000110, 00000100, 00001111, 00000000                                        # movb $0, (%rdi,%rcx,1)
+    .byte 01011101                                                                       # popq %rbp
+    .byte 11000011                                                                       # ret
+
+# init_thing function:
+init_thing_binary:
+    .byte 01010101                                                                       # pushq %rbp
+    .byte 01001000, 10001001, 11100101                                                   # movq %rsp, %rbp
+    .byte 01010111                                                                       # pushq %rdi
+    .byte 01010010                                                                       # pushq %rdx
+    .byte 01001000, 11000111, 11000010, 00110001, 00000000, 00000000, 00000000          # movq $49, %rdx
+    .byte 11101000, 00000000, 00000000, 00000000, 00000000                              # call string_copy (needs relocation)
+    .byte 01011010                                                                       # popq %rdx
+    .byte 01011111                                                                       # popq %rdi
+    .byte 01001000, 10001001, 01010111, 00110010                                        # movq %rdx, 50(%rdi)
+    .byte 01011101                                                                       # popq %rbp
+    .byte 11000011                                                                       # ret
+
+# do_something function:
+do_something_binary:
+    .byte 01010101                                                                       # pushq %rbp
+    .byte 01001000, 10001001, 11100101                                                   # movq %rsp, %rbp
+    .byte 01010111                                                                       # pushq %rdi
+    .byte 01001000, 11000111, 11000111, 00000000, 00000000, 00000000, 00000000          # movq $doing_msg, %rdi (needs relocation)
+    .byte 01001000, 10001011, 00110100, 00100100                                        # movq (%rsp), %rsi
+    .byte 01001000, 10001011, 01010110, 00110010                                        # movq 50(%rsi), %rdx
+    .byte 01001000, 11000111, 11000000, 00000000, 00000000, 00000000, 00000000          # movq $0, %rax
+    .byte 11101000, 00000000, 00000000, 00000000, 00000000                              # call printf (needs relocation)
+    .byte 01011111                                                                       # popq %rdi
+    .byte 01001000, 10001011, 01000111, 00110010                                        # movq 50(%rdi), %rax
+    .byte 01001000, 11010001, 11100000                                                   # shlq $1, %rax (multiply by 2)
+    .byte 01011101                                                                       # popq %rbp
+    .byte 11000011                                                                       # ret
+
+# calculate_sum function:
+calculate_sum_binary:
+    .byte 01010101                                                                       # pushq %rbp
+    .byte 01001000, 10001001, 11100101                                                   # movq %rsp, %rbp
+    .byte 01001000, 11000111, 11000000, 00000000, 00000000, 00000000, 00000000          # movq $0, %rax
+    .byte 01001000, 11000111, 11000001, 00000000, 00000000, 00000000, 00000000          # movq $0, %rcx
+    
+sum_loop_binary:
+    .byte 01001000, 00111001, 11110001                                                   # cmpq %rsi, %rcx
+    .byte 01111101, 00001000                                                            # jge sum_done (relative jump)
+    .byte 01001000, 00000011, 00000100, 11001111                                        # addq (%rdi,%rcx,8), %rax
+    .byte 01001000, 11111111, 11000001                                                   # incq %rcx
+    .byte 11101011, 11110100                                                            # jmp sum_loop (relative jump)
+    
+sum_done_binary:
+    .byte 01011101                                                                       # popq %rbp
+    .byte 11000011                                                                       # ret
+
+# Main function (partial):
+main_binary:
+    .byte 01010101                                                                       # pushq %rbp
+    .byte 01001000, 10001001, 11100101                                                   # movq %rsp, %rbp
+    
+    # Initialize first thing (Alpha, 10)
+    .byte 01001000, 11000111, 11000111, 00000000, 00000000, 00000000, 00000000          # movq $things, %rdi (needs relocation)
+    .byte 01001000, 11000111, 11000110, 00000000, 00000000, 00000000, 00000000          # movq $alpha_name, %rsi (needs relocation)
+    .byte 01001000, 11000111, 11000010, 00001010, 00000000, 00000000, 00000000          # movq $10, %rdx
+    .byte 11101000, 00000000, 00000000, 00000000, 00000000                              # call init_thing (needs relocation)
+    
+    # Print header message
+    .byte 01001000, 11000111, 11000111, 00000000, 00000000, 00000000, 00000000          # movq $header_msg, %rdi (needs relocation)
+    .byte 01001000, 11000111, 11000000, 00000000, 00000000, 00000000, 00000000          # movq $0, %rax
+    .byte 11101000, 00000000, 00000000, 00000000, 00000000                              # call printf (needs relocation)
+    
+    # Loop setup
+    .byte 01001000, 11000111, 11000001, 00000000, 00000000, 00000000, 00000000          # movq $0, %rcx
+    
+main_loop_binary:
+    .byte 01001000, 10000011, 11111001, 00000011                                        # cmpq $3, %rcx
+    .byte 01111101, 00100000                                                            # jge main_loop_done (relative jump)
+    
+    # Calculate thing pointer offset
+    .byte 01001000, 11000111, 11000111, 00000000, 00000000, 00000000, 00000000          # movq $things, %rdi (needs relocation)
+    .byte 01001000, 10001001, 11001000                                                   # movq %rcx, %rax
+    .byte 01001000, 11000111, 11000010, 00111010, 00000000, 00000000, 00000000          # movq $58, %rdx
+    .byte 01001000, 11110111, 11100010                                                   # mulq %rdx
+    .byte 01001000, 00000001, 11000111                                                   # addq %rax, %rdi
+    
+    # Call doSomething
+    .byte 11101000, 00000000, 00000000, 00000000, 00000000                              # call do_something (needs relocation)
+    
+    # Store result
+    .byte 01001000, 11000111, 11000111, 00000000, 00000000, 00000000, 00000000          # movq $results, %rdi (needs relocation)
+    .byte 01001000, 10001001, 00000100, 11001111                                        # movq %rax, (%rdi,%rcx,8)
+    
+    .byte 01001000, 11111111, 11000001                                                   # incq %rcx
+    .byte 11101011, 11011000                                                            # jmp main_loop (relative jump)
+    
+main_loop_done_binary:
+    # Program exit
+    .byte 01001000, 11000111, 11000000, 00000000, 00000000, 00000000, 00000000          # movq $0, %rax
+    .byte 01011101                                                                       # popq %rbp
+    .byte 11000011                                                                       # ret
+
+# Binary representation key:
+# Each byte is 8 bits, representing the actual machine code that executes
+# 
+# Common instruction patterns in binary:
+# 01010101         = pushq %rbp (function prologue)
+# 01001000,10001001,11100101 = movq %rsp, %rbp (setup stack frame)
+# 01011101         = popq %rbp (function epilogue)  
+# 11000011         = ret (return from function)
+# 11101000         = call (function call - relative addressing)
+# 01001000,11010001,11100000 = shlq $1, %rax (shift left = multiply by 2)
+# 01001000,11111111,11000001 = incq %rcx (increment counter)
+# 
+# Memory addressing modes:
+# - Immediate values: encoded directly in instruction
+# - Register-to-register: encoded in ModR/M byte
+# - Memory offsets: calculated addresses with displacement
+# 
+# This binary code would be loaded directly into memory and executed
+# by the processor's instruction decoder and execution units.
